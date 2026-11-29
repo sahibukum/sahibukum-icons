@@ -181,9 +181,18 @@ def main():
         lsb[g] = glyph.xMin if glyph.numberOfContours else 0
     fb.setupHorizontalMetrics({g: (UPM, lsb[g]) for g in order})
     fb.setupHorizontalHeader(ascent=UPM, descent=0)
-    fb.setupNameTable({"familyName": FAMILY, "styleName": "Regular",
-                       "copyright": "Sahibukum Icons (c) 2026 Sahibukum Pte. Ltd. CC BY 4.0"})
-    fb.setupOS2(sTypoAscender=UPM, sTypoDescender=0, sTypoLineGap=0, usWinAscent=UPM, usWinDescent=0)
+    # Apple rejects an app whose font lacks the unique ID, full name, version
+    # or PostScript name (ITMS-90853 "'name' table usability", 1.1.1 build
+    # 476, 30 Nov 2026), so every one of IDs 0-6 is set.
+    version = META["version"]
+    fb.font["head"].fontRevision = float(".".join(version.split(".")[:2]))
+    fb.setupNameTable({"copyright": "Sahibukum Icons (c) 2026 Sahibukum Pte. Ltd. CC BY 4.0",
+                       "familyName": FAMILY, "styleName": "Regular",
+                       "uniqueFontIdentifier": f"{version};SHBK;{FAMILY}-Regular",
+                       "fullName": f"{FAMILY} Regular", "version": f"Version {version}",
+                       "psName": f"{FAMILY}-Regular"})
+    fb.setupOS2(sTypoAscender=UPM, sTypoDescender=0, sTypoLineGap=0, usWinAscent=UPM, usWinDescent=0,
+                achVendID="SHBK", fsType=0)
     fb.setupPost()
     fb.save(str(DIST / f"{FAMILY}.ttf"))
     fb.font.flavor = "woff2"
